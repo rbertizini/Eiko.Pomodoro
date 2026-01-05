@@ -1,0 +1,164 @@
+﻿<Window x:Class="Eiko.Pomodoro.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"        
+        xmlns:local="clr-namespace:Eiko.Pomodoro.Lib"
+        Title="Pomodoro" Height="250" Width="250"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize">
+
+    <Window.Resources>
+        <Style TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" 
+                                BorderBrush="{TemplateBinding BorderBrush}" 
+                                BorderThickness="{TemplateBinding BorderThickness}">
+                            <ContentPresenter HorizontalAlignment="Center" 
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <local:BooleanToVisibilityConverter x:Key="BoolToVisConverter"/>
+    </Window.Resources>
+
+    <Grid MouseDown="Window_MouseDown">
+
+        <!-- Imagem do tomate separado - parte superior e iinferior--> 
+        <Canvas x:Name="TomateContainer" Width="250" Height="250" 
+                HorizontalAlignment="Center" VerticalAlignment="Center">
+
+            <Image x:Name="TomateTop" Source="/Imagens/tomate-top.png"
+                   Width="250" Height="125">
+                <Image.RenderTransform>
+                    <TranslateTransform x:Name="TopTransform" />
+                </Image.RenderTransform>
+            </Image>
+
+            <Image x:Name="TomateBottom" Source="/Imagens/tomate-bottom.png"
+                   Width="250" Height="125" Canvas.Top="123">
+                <Image.RenderTransform>
+                    <TranslateTransform x:Name="BottomTransform" />
+                </Image.RenderTransform>
+            </Image>
+        </Canvas>
+
+        <!-- Tela de configurações -->
+        <Grid x:Name="SettingsPanel" Visibility="Collapsed" 
+              Width="208" Height="200"
+              VerticalAlignment="Center">
+
+            <Border Background="#F7222B" Opacity="1.0" CornerRadius="10" Padding="10"/>
+
+            <StackPanel>
+                <Grid Margin="0,5">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="50"/>
+                        <ColumnDefinition Width="20"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Text="Trabalho:" Foreground="White" Grid.Column="0"/>
+
+                    <TextBox Text="{Binding ConfigTrabalhoMinutos, UpdateSourceTrigger=PropertyChanged}" 
+                                 Grid.Column="1" TextAlignment="Center" FontWeight="Bold"/>
+
+                    <TextBlock Text="min" Foreground="White" Grid.Column="2" Margin="5,0,0,0"/>
+                </Grid>
+
+                <Grid Margin="0,5">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="50"/>
+                        <ColumnDefinition Width="20"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Text="Curto:" Foreground="White" Grid.Column="0"/>
+
+                    <TextBox Text="{Binding ConfigCurtoMinutos, UpdateSourceTrigger=PropertyChanged}" 
+                                 Grid.Column="1" TextAlignment="Center" FontWeight="Bold"/>
+
+                    <TextBlock Text="min" Foreground="White" Grid.Column="2" Margin="5,0,0,0"/>
+                </Grid>
+
+                <Grid Margin="0,5">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="50"/>
+                        <ColumnDefinition Width="20"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Text="Longo:" Foreground="White" Grid.Column="0"/>
+
+                    <TextBox Text="{Binding ConfigLongoMinutos, UpdateSourceTrigger=PropertyChanged}" 
+                                 Grid.Column="1" TextAlignment="Center" FontWeight="Bold"/>
+
+                    <TextBlock Text="min" Foreground="White" Grid.Column="2" Margin="5,0,0,0"/>
+                </Grid>
+
+                <Separator Margin="0,10" Background="White"/>
+
+                <Button Content="Salvar e Fechar" Command="{Binding SalvarConfigCommand}" 
+                            FontSize="14" FontWeight="Bold" Foreground="White"
+                            HorizontalAlignment="Stretch" Margin="0,5,0,0">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                            <Setter Property="Background" Value="#FCBF49"/>
+                            <Setter Property="BorderBrush" Value="#FCBF49"/>
+                        </Style>
+                    </Button.Style>
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center"
+                    Panel.ZIndex="10" Margin="0,0,0,-35"
+                    Visibility="{Binding DisplayVisivel, Converter={StaticResource BoolToVisConverter}}">
+            <TextBlock Text="{Binding EstadoAtual}" 
+                       Foreground="White" 
+                       FontSize="18" 
+                       HorizontalAlignment="Center" 
+                       FontWeight="Bold" 
+                       Margin="0,0,0,-12"/>
+
+            <TextBlock Text="{Binding TempoRestante}" 
+                       Foreground="White" 
+                       FontSize="48" 
+                       HorizontalAlignment="Center" 
+                       FontWeight="ExtraBold"/>
+
+        </StackPanel>
+
+        <StackPanel Orientation="Horizontal" 
+                    HorizontalAlignment="Center" 
+                    VerticalAlignment="Bottom"
+                    Margin="0,0,0,27"
+                    Panel.ZIndex="10">
+            <Button Content="►/ll" Command="{Binding IniciarPausarCommand}" 
+                    FontSize="20" Margin="5" 
+                    ToolTip="Iniciar / Pausar"/>
+
+            <Button Content="↺" Command="{Binding ReiniciarCommand}" 
+                    FontSize="20" Margin="5" 
+                    ToolTip="Reiniciar Tempo"/>
+
+            <Button Content="⚙" Command="{Binding AbrirConfiguracoesCommand}" 
+                    FontSize="20" Margin="5" 
+                    ToolTip="Configurações"/>
+
+            <Button Content="X" 
+                    Click="FecharApp_Click" 
+                    FontSize="20" Margin="5" 
+                    ToolTip="Fechar Aplicativo"
+                    FontWeight="Bold"/>
+        </StackPanel>
+    </Grid>
+</Window>
